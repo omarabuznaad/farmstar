@@ -1,0 +1,58 @@
+﻿@model IEnumerable<FarmStar.Models.Booking>
+
+@{
+    ViewData["Title"] = "Bookings";
+}
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold icon-color">@ViewData["Title"]</h1>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.UserName)</th>
+                        <th>@Html.DisplayNameFor(model => model.PhoneNumber)</th>
+                        <th>@Html.DisplayNameFor(model => model.Email)</th>
+                        <th>Total Price</th>
+                        <th>@Html.DisplayNameFor(model => model.Item)</th>
+                        <th>@Html.DisplayNameFor(model => model.TimesItems)</th>
+                        <th>@Html.DisplayNameFor(model => model.Service)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bookingGroup in Model.GroupBy(x => new
+                    {
+                        x.PhoneNumber,
+                        x.UserName,
+                        x.Email,
+                        x.TotalPrice,
+                        x.Tax,
+                        ItemName = x.Item != null ? x.Item.Name : "",
+                        From = x.TimesItems?.Time?.From,
+                        To = x.TimesItems?.Time?.To
+                    }))
+                    {
+                        <tr>
+                            <td>@bookingGroup.Key.UserName</td>
+                            <td>@bookingGroup.Key.PhoneNumber</td>
+                            <td>@bookingGroup.Key.Email</td>
+                            @{
+                                double total = bookingGroup.Key.TotalPrice + bookingGroup.Key.Tax;
+                            }
+                            <td><span class="fw-bold text-success">@total</span></td>
+                            <td>@bookingGroup.Key.ItemName</td>
+                            <td>@($"{bookingGroup.Key.From} - {bookingGroup.Key.To}")</td>
+                            <td>
+                                @string.Join(", ", bookingGroup.Select(x => x.Service?.Name).Where(n => !string.IsNullOrWhiteSpace(n)))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

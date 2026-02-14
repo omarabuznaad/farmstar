@@ -1,0 +1,223 @@
+﻿@model Item
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+
+<main class="main">
+
+    <!-- Page Title -->
+    <div class="page-title">
+        <div class="heading">
+            <div class="container">
+                <div class="row d-flex justify-content-center text-center">
+                    <div class="col-lg-8">
+                        <h1 class="heading-title">@Model.Name</h1>
+                        <p class="mb-0">
+                            @Model.Location | @Model.Goverate.Name | @Model.Region.Name <br />
+                            Capacity: @(Model.Capacity == "" ? "Not Found" : Model.Capacity) |
+                            Phone: @Model.PhoneNumber
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div><!-- End Page Title -->
+    <!-- Event Section -->
+    <section id="event" class="event section">
+
+        <div class="container">
+
+            <div class="row">
+                <div class="col-lg-8">
+
+
+
+                    <div class="event-content">
+
+                        <h3 class="mt-4">Services</h3>
+                        <div class="schedule-table">
+
+                            @foreach (var service in Model.Services)
+                            {
+                                <div class="schedule-row">
+                                    <div class="schedule-time">
+                                        <input type="checkbox"
+                                               class="price-checkbox"
+                                               data-type="service"
+                                               data-price="@service.Price"
+                                               value="@service.Id" />
+
+                                    </div>
+                                    <div class="schedule-activity">
+                                        <h4>@service.Name</h4>
+                                        <p>@service.Price</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <h3 class="mt-4">Times</h3>
+                        <div class="schedule-table">
+                            @foreach (var time in Model.TimesItems)
+                            {
+                                <div class="schedule-row">
+                                    <div class="schedule-time">
+                                        <input type="checkbox"
+                                               class="price-checkbox time-checkbox"
+                                               data-type="time"
+                                               data-price="@time.Price"
+                                               value="@time.Id" />
+
+                                    </div>
+                                    <div class="schedule-activity">
+                                        <h4>@time.Time.From - @time.Time.To</h4>
+                                        <p>@time.Price</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <h3 class="mt-4">
+                            Total Price: <span id="totalPrice">0</span>
+                        </h3>
+
+
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="event-sidebar">
+                        <div class="sidebar-widget registration-form">
+                            <h3>Booking Now</h3>
+                            <h5 class="alert alert-danger" id="errorBook">This time is already booked.</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="name" required="">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" required="">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone">
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-register">Booking Now</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section><!-- /Event Section -->
+
+</main>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+
+            let capacity = parseInt('@Model.Capacity') || 1;
+            let itemId = @Model.Id;
+            let taxRate = 0.16;
+
+            // منع اختيار أكثر من Time
+            $('.time-checkbox').on('change', function () {
+                $('.time-checkbox').not(this).prop('checked', false);
+                calculateTotal();
+            });
+
+            $('.price-checkbox').on('change', function () {
+                calculateTotal();
+            });
+
+            function calculateTotal() {
+                let total = 0;
+
+                $('.price-checkbox:checked').each(function () {
+                    let price = parseFloat($(this).data('price')) || 0;
+                    let type = $(this).data('type');
+
+                    if (type === 'service') {
+                        total += price * capacity;
+                    } else {
+                        total += price;
+                    }
+                });
+
+                $('#totalPrice').text(total.toFixed(2));
+                return total;
+            }
+
+             $("#errorBook").css("display", "none");
+            $('.btn-register').on('click', function (e) {
+                e.preventDefault();
+
+                let userName = $('#name').val();
+                let email = $('#email').val();
+                let phone = $('#phone').val();
+
+                let timeId = $('.time-checkbox:checked').val();
+                if (!timeId) {
+                    alert('Please select one time');
+                    return;
+                }
+
+                let services = [];
+                $('.price-checkbox[data-type="service"]:checked').each(function () {
+                    services.push($(this).val());
+                });
+
+                if (services.length === 0) {
+                    alert('Please select at least one service');
+                    return;
+                }
+
+                let total = calculateTotal();
+                let tax = total * taxRate;
+
+                // إرسال Record لكل Service
+                $.each(services, function (index, serviceId) {
+
+                    let bookingObj = {
+                        ItemId: itemId,
+                        ServiceId: serviceId,
+                        TimesItemsId: timeId,
+                        UserName: userName,
+                        Email: email,
+                        PhoneNumber: phone,
+                        TotalPrice: total,
+                        Tax: tax
+                    };
+
+                   
+                    $.ajax({
+                        url: '/Home/Create',
+                        type: 'POST',
+                        data: bookingObj,
+                        success: function () {
+                            alert('Booking submitted successfully');
+                        },
+                        error: function () {
+                            $("#errorBook").css("display", "block");
+                        }
+                    });
+
+                });
+
+                
+            });
+
+        });
+    </script>
+
+}

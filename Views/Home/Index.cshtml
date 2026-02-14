@@ -1,0 +1,97 @@
+﻿@model IEnumerable<Item>
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<section id="hero" class="hero section">
+     
+    <div class="hero-container"></div>
+
+    <div class="highlights-container container">
+        <div class="row gy-4">
+            <div class="col-md-4">
+                <div class="highlight-item">
+                    <div class="icon">
+                      
+                        <i class="bi bi-tree-fill ms-2"></i> <!-- Farm icon -->
+                    </div>
+                    <h3>Farm</h3>
+                    <p>@(ViewBag.farmCount != null ? ViewBag.farmCount : 0)</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="highlight-item">
+                    <div class="icon">
+                       
+                        <i class="bi bi-building-fill ms-2"></i> <!-- Hall icon -->
+                    </div>
+                    <h3>Hall</h3>
+                    <p>@(ViewBag.hallCount != null ? ViewBag.hallCount : 0)</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="highlight-item">
+                    <div class="icon">
+                      
+                        <i class="bi bi-house-fill ms-2"></i> <!-- Hotel icon -->
+                    </div>
+                    <h3>Hotel</h3>
+                    <p>@(ViewBag.hotelCount != null ? ViewBag.hotelCount : 0)</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</section><!-- /Hero Section -->
+
+
+<section id="events" class="events section">
+
+    <!-- Section Title -->
+    <div class="container section-title">
+        <h2>All Items</h2>
+    </div><!-- End Section Title -->
+
+    <div class="container">
+
+        <div class="row g-4">
+
+            @foreach(var item in Model)
+            {
+                <div class="col-lg-6">
+                    <div class="event-card">
+                        <div class="event-date">
+                            <span class="month">FEB</span>
+                            <span class="day">15</span>
+                            <span class="year">2025</span>
+                        </div>
+                        <div class="event-content">
+                            <div class="event-tag academic">@item.Category</div>
+                            <h3>@item.Name</h3>
+                            
+                            <div class="event-meta">
+                                
+                                <div class="meta-item">
+                                    <i class="bi bi-geo-alt"></i>
+                                    <span>@item.Goverate.Name | @item.Region.Name</span>
+                                </div>
+                            </div>
+                            <div class="event-actions">
+                                <a asp-action="Details"
+                                    asp-controller="Home" 
+                                    asp-route-id="@item.Id" 
+                                    class="btn-learn-more">
+                                        More Deatils
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            }
+        </div>
+
+    </div>
+
+</section><!-- /Events Section -->
